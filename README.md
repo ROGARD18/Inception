@@ -25,16 +25,16 @@ The repository separates orchestration, service configurations, secrets, and doc
 - `Makefile` — root entrypoint used to build, start, stop, and clean the entire stack via `srcs/docker-compose.yml`.
 - `srcs/docker-compose.yml` — defines the services, custom build contexts, bridge network, named volumes, restart policies, environment variables, and secrets.
 - `srcs/.env` — stores non-sensitive environment variables (e.g., domain name, database name, usernames; ignored by Git).
-- `secrets/` — stores local secret files (`credentials.txt`, `db_password.txt`, `db_root_password.txt`; ignored by Git).
+- `secrets/` — stores local secret files (`credentials.txt`, `wp_user_password.txt`, `db_password.txt`, `db_root_password.txt`; ignored by Git).
 - `srcs/requirements/mariadb/` — `Dockerfile`, `conf/mariadb-server.cnf`, and `tools/mariadb.sh`.
 - `srcs/requirements/wordpress/` — `Dockerfile`, `conf/www.conf`, and `tools/wordpress.sh`.
-- `srcs/requirements/nginx/` — `Dockerfile`, `conf/nginx.conf`, and optional certificate setup in `tools/`.
+- `srcs/requirements/nginx/` — `Dockerfile` and `conf/nginx.conf`.
 - `USER_DOC.md` and `DEV_DOC.md` — operational guides for end users/administrators and developers.
 
 ### Main Design Choices
 
 - **Alpine Linux base image** — chosen for its minimal footprint and fast build times, pinned to an explicit penultimate stable tag (never `:latest`).
-- **Proper PID 1 handling** — each entrypoint script finishes with `exec` to hand PID 1 directly to the main service daemon (`mariadbd`, `php-fpm`, `nginx`) so signals like `SIGTERM` are handled cleanly, with no infinite loop hacks (`tail -f`, `sleep infinity`, `while true`, `bash`).
+- **Proper PID 1 handling** — `nginx` runs directly in the foreground (`nginx -g "daemon off;"`), and the `mariadb.sh` and `wordpress.sh` entrypoints hand PID 1 directly to `mariadbd` and `php-fpm84` via `exec` so signals like `SIGTERM` are handled cleanly, with no infinite loop hacks (`tail -f`, `sleep infinity`, `while true`, `bash`).
 - **Idempotent initialization** — setup scripts only initialize the database or WordPress installation if persistent data does not already exist, preserving state across restarts.
 - **Least privilege & security** — only port `443` is exposed to the host (via NGINX), MariaDB listens internally on port `3306` (`bind-address = 0.0.0.0`), no passwords are written to Dockerfiles or committed to Git, and sensitive values are passed via Docker secrets (`/run/secrets/...`).
 
@@ -63,11 +63,12 @@ The repository separates orchestration, service configurations, secrets, and doc
    ```text
    127.0.0.1 anrogard.42.fr
    ```
-2. **Prepare the local environment file** at `srcs/.env` with your non-sensitive variables (domain name, database name, non-root database user, WordPress users/emails—ensuring the administrator username does not contain `admin`, `Admin`, or `administrator`).
+2. **Prepare the local environment file** at `srcs/.env` with your non-sensitive variables (`SQL_DATABASE`, `SQL_USER`, domain name, and WordPress site/account variables such as `WP_ADMIN_USER`, matching the variables read by `mariadb.sh` and `wordpress.sh` — ensuring the administrator username does not contain `admin`, `Admin`, or `administrator`).
 3. **Create the local secrets** inside `secrets/` (make sure `secrets/` and `srcs/.env` are listed in `.gitignore`):
    - `secrets/db_root_password.txt`
    - `secrets/db_password.txt`
-   - `secrets/credentials.txt`
+   - `secrets/credentials.txt` (WordPress administrator password)
+   - `secrets/wp_user_password.txt` (non-admin WordPress user password)
 4. **Ensure data directories exist** on the host (if not already created by your `Makefile`):
    ```sh
    mkdir -p /home/anrogard/data/mariadb /home/anrogard/data/wordpress
@@ -113,8 +114,8 @@ AI tools (Gemini) were used during this project to:
 
 - Clarify the Inception subject requirements and defense expectations.
 - Explain core infrastructure concepts (MariaDB, Docker vs VMs, Docker Compose, PID 1, named volumes vs bind mounts, secrets vs environment variables).
-- Review and improve Dockerfiles, configuration files (`mariadb-server.cnf`), and entrypoint scripts (`mariadb.sh` using `mariadbd --bootstrap` instead of temporary SQL files).
-- Suggest verification commands for testing container startup, permissions, networking, and persistence.
-- Help structure and draft this `README.md`.
+- Review and debug Dockerfiles, `docker-compose.yml`, configuration files (`mariadb-server.cnf`), and entrypoint scripts (including missing PHP extensions for WP-CLI and `mariadb.sh` initialization).
+- Suggest verification commands for testing TLS, container startup, permissions, networking, and persistence.
+- Help structure and review this documentation (`README.md`, `USER_DOC.md`, `DEV_DOC.md`).
 
 All generated suggestions, commands, and documentation were reviewed, tested, and adjusted manually before being kept in the repository.

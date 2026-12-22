@@ -48,7 +48,8 @@ All sensitive information is kept out of the codebase and ignored by Git:
 - **Passwords and secrets** are stored locally inside the `secrets/` directory at the root of the repository:
   - `secrets/db_root_password.txt` — MariaDB root password.
   - `secrets/db_password.txt` — MariaDB WordPress user password.
-  - `secrets/credentials.txt` — WordPress user/administrator credentials.
+  - `secrets/credentials.txt` — WordPress administrator password.
+  - `secrets/wp_user_password.txt` — Non-admin WordPress user password.
 - **Non-sensitive configuration** (domain name, database name, usernames) is stored in `srcs/.env`.
 
 To update a password or credential, edit the corresponding file in `secrets/` before initializing the stack (for an already-initialized database or WordPress user, update the password inside the WordPress admin panel or via WP-CLI / MariaDB directly).
@@ -72,7 +73,7 @@ From the root of the repository:
 
 3. **Verify HTTPS access (port 443):**
    ```sh
-   curl -kI https://anrogard.42.fr
+   curl -kI [https://anrogard.42.fr](https://anrogard.42.fr)
    ```
    This should return an HTTP response header (e.g., `HTTP/2 200` or `HTTP/1.1 200 OK`).
 

@@ -25,13 +25,14 @@ This guide explains how to set up, build, manage, and debug the Inception infras
    ```
 
 3. **Create `srcs/.env`:**
-   Define non-sensitive environment variables required by `srcs/docker-compose.yml` (domain name, database name, non-root database user, WordPress site title, and WordPress user/admin names and emails—ensuring the admin username does not contain `admin`, `Admin`, or `administrator`).
+   Define the non-sensitive environment variables required by `srcs/docker-compose.yml`, `mariadb.sh`, and `wordpress.sh` (`SQL_DATABASE`, `SQL_USER`, domain name, WordPress site title, and WordPress user/admin names and emails — ensuring the admin username does not contain `admin`, `Admin`, or `administrator`).
 
 4. **Create local secret files in `secrets/`:**
    Create the following files (ensure `secrets/` and `srcs/.env` are listed in `.gitignore`):
    - `secrets/db_root_password.txt`
    - `secrets/db_password.txt`
-   - `secrets/credentials.txt`
+   - `secrets/credentials.txt` (WordPress administrator password)
+   - `secrets/wp_user_password.txt` (non-admin WordPress user password)
 
 ## 2. Building and Launching the Project
 
@@ -87,7 +88,7 @@ docker exec -it mariadb mariadb -u root -p -e "SHOW DATABASES; SELECT user, host
 All persistent data uses **Docker named volumes** (not bind mounts) configured with local driver options so that data resides on the host inside `/home/anrogard/data`:
 
 - **MariaDB volume** → mounted at `/var/lib/mysql` inside the `mariadb` container, stored at `/home/anrogard/data/mariadb` on the host.
-- **WordPress volume** → mounted at `/var/www/html` inside the `wordpress` and `nginx` containers, stored at `/home/anrogard/data/wordpress` on the host.
+- **WordPress volume** → mounted at `/var/www/wordpress` inside the `wordpress` and `nginx` containers, stored at `/home/anrogard/data/wordpress` on the host.
 
 ### How Persistence Works
 
