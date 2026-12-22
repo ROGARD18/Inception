@@ -27,6 +27,8 @@ services:
     secrets:
       - db_password
       - db_root_password
+      - credentials
+      - wp_user_password
     volumes:
       - wordpress_data:/var/www/wordpress
     networks:
@@ -68,7 +70,7 @@ volumes:
 networks:
   inception:
     driver: bridge
-  
+
 secrets:
   db_root_password:
     file: ../secrets/db_root_password.txt
@@ -76,3 +78,5 @@ secrets:
     file: ../secrets/db_password.txt
   credentials:
     file: ../secrets/credentials.txt
+  wp_user_password:
+    file: ../secrets/wp_user_password.txt

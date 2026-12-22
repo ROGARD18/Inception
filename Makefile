@@ -5,20 +5,18 @@ COMPOSE_CMD = DATA_DIR=$(DATA_DIR) DOCKER_BUILDKIT=0 docker compose -f $(COMPOSE
 all: up
 
 up:
-	@mkdir -p $(DATA_DIR)/mariadb
-	@mkdir -p $(DATA_DIR)/wordpress
+	@mkdir -p $(DATA_DIR)/mariadb $(DATA_DIR)/wordpress
 	$(COMPOSE_CMD) up --build -d
 
 down:
 	$(COMPOSE_CMD) down
 
 clean:
-	$(COMPOSE_CMD) down -v
-	docker system prune -f
+	$(COMPOSE_CMD) down
 
-fclean: clean
-	@rm -rf $(DATA_DIR)
-	docker system prune -af --volumes
+fclean:
+	$(COMPOSE_CMD) down -v --rmi all
+	sudo rm -rf $(DATA_DIR)
 
 re: fclean all
 

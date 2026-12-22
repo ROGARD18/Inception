@@ -1,6 +1,6 @@
-FROM alpine:3.23.5
+FROM alpine:3.24.4
 
-RUN apk update && apk add --no-cache php84 php84-fpm php84-mysqli php84-phar php84-iconv php84-curl php84-mbstring php84-ctype php84-session mariadb-client curl \
+RUN apk update && apk add --no-cache php84 php84-tokenizer php84-fpm php84-mysqli php84-phar php84-iconv php84-curl php84-mbstring php84-ctype php84-session php84-zip mariadb-client curl \
     && sed -i 's/memory_limit = 128M/memory_limit = 512M/g' /etc/php84/php.ini \
     && addgroup -g 82 -S www-data 2>/dev/null || true \
     && adduser -u 82 -D -S -G www-data www-data 2>/dev/null || true \
